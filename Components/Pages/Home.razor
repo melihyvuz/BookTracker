@@ -1,0 +1,157 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@inject NavigationManager Nav
+
+<PageTitle>BookTracker — Kütüphane Yönetimi</PageTitle>
+
+<div class="hero-section">
+    <div class="hero-content">
+        <div class="hero-icon">📚</div>
+        <h1 class="hero-title">BookTracker</h1>
+        <p class="hero-subtitle">Kütüphane yönetimini kolaylaştıran akıllı takip sistemi</p>
+        <div class="hero-buttons">
+            <button class="btn-primary" @onclick='() => Nav.NavigateTo("/books")'>Kitapları Görüntüle</button>
+            <button class="btn-secondary" @onclick='() => Nav.NavigateTo("/borrows")'>Ödünç Kayıtları</button>
+        </div>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat-card">
+            <span class="stat-icon">📖</span>
+            <span class="stat-label">Kitap Yönetimi</span>
+            <span class="stat-desc">Kitap ekle, düzenle, stok takibi yap</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">🔄</span>
+            <span class="stat-label">Ödünç Takibi</span>
+            <span class="stat-desc">Kim aldı, ne zaman iade etti</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-icon">🔍</span>
+            <span class="stat-label">Hızlı Arama</span>
+            <span class="stat-desc">ISBN, yazar veya başlığa göre ara</span>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hero-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 60px 20px 40px;
+        gap: 48px;
+    }
+
+    .hero-content {
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .hero-icon {
+        font-size: 72px;
+        line-height: 1;
+    }
+
+    .hero-title {
+        font-size: 3rem;
+        font-weight: 800;
+        color: #1a1a2e;
+        margin: 0;
+        letter-spacing: -1px;
+    }
+
+    .hero-subtitle {
+        font-size: 1.2rem;
+        color: #555;
+        max-width: 420px;
+        margin: 0;
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 16px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .btn-primary {
+        background: #4f46e5;
+        color: white;
+        border: none;
+        padding: 14px 32px;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+        background: #4338ca;
+        transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+        background: white;
+        color: #4f46e5;
+        border: 2px solid #4f46e5;
+        padding: 14px 32px;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+        background: #eef2ff;
+        transform: translateY(-1px);
+    }
+
+    .stats-row {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .stat-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 16px;
+        padding: 28px 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        width: 200px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+    }
+
+    .stat-icon {
+        font-size: 2rem;
+    }
+
+    .stat-label {
+        font-weight: 700;
+        color: #1a1a2e;
+        font-size: 1rem;
+    }
+
+    .stat-desc {
+        font-size: 0.85rem;
+        color: #6b7280;
+        text-align: center;
+    }
+</style>

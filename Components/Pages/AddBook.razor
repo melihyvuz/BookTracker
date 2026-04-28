@@ -1,0 +1,215 @@
+@page "/add-book"
+@rendermode InteractiveServer
+@using BookTracker.Data.Models
+@using BookTracker.Services
+@inject BookService BookService
+@inject NavigationManager Nav
+
+<PageTitle>Kitap Ekle</PageTitle>
+
+<div class="form-container">
+    <h3 class="form-title">➕ Yeni Kitap Ekle</h3>
+
+    <div class="form-card">
+        <div class="input-group">
+            <label class="input-label">Kitap Adı <span class="required">*</span></label>
+            <input class="custom-input" @bind="newBook.Title" placeholder="Örn: Suç ve Ceza" />
+        </div>
+
+        <div class="input-group">
+            <label class="input-label">Yazar <span class="required">*</span></label>
+            <input class="custom-input" @bind="newBook.Author" placeholder="Örn: Dostoyevski" />
+        </div>
+
+        <div class="input-group">
+            <label class="input-label">ISBN</label>
+            <input class="custom-input" @bind="newBook.ISBN" placeholder="Örn: 978-3-16-148410-0" />
+        </div>
+
+        <div class="input-group">
+            <label class="input-label">Stok Adedi</label>
+            <input type="number" class="custom-input" @bind="newBook.Stock" min="1" />
+        </div>
+
+        <div class="input-group">
+            <label class="input-label">Fiyat (₺)</label>
+            <input type="number" class="custom-input" @bind="newBook.Price" min="0" step="0.01" placeholder="Örn: 149.90" />
+        </div>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="alert alert-error">⚠️ @errorMessage</div>
+        }
+        @if (!string.IsNullOrEmpty(successMessage))
+        {
+            <div class="alert alert-success">✅ @successMessage</div>
+        }
+
+        <div class="button-group">
+            <button class="btn btn-save" @onclick="SaveBook" disabled="@isSaving">
+                @(isSaving ? "Kaydediliyor..." : "💾 Kaydet")
+            </button>
+            <a href="/books" class="btn btn-cancel">İptal</a>
+        </div>
+    </div>
+</div>
+
+@code {
+    private Book newBook = new Book { Stock = 1 };
+    private string errorMessage   = string.Empty;
+    private string successMessage = string.Empty;
+    private bool isSaving = false;
+
+    private async Task SaveBook()
+    {
+        errorMessage   = string.Empty;
+        successMessage = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(newBook.Title) || string.IsNullOrWhiteSpace(newBook.Author))
+        {
+            errorMessage = "Kitap adı ve yazar zorunludur.";
+            return;
+        }
+
+        if (newBook.Stock < 1)
+        {
+            errorMessage = "Stok en az 1 olmalıdır.";
+            return;
+        }
+
+        if (newBook.Price < 0)
+        {
+            errorMessage = "Fiyat negatif olamaz.";
+            return;
+        }
+
+        isSaving = true;
+        var (_, message) = await BookService.AddBookAsync(newBook);
+        successMessage = message;
+        isSaving = false;
+        StateHasChanged();
+
+        await Task.Delay(1800);
+        Nav.NavigateTo("/books");
+    }
+}
+
+<style>
+    .form-container {
+  max-width: 520px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.form-title {
+  margin-bottom: 25px;
+  color: #2c3e50;
+  font-size: 1.5rem;
+}
+
+.form-card {
+  background: #ffffff;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  border: 1px solid #f0f0f0;
+}
+
+.input-group {
+  margin-bottom: 20px;
+}
+
+.input-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #444;
+}
+
+.required {
+  color: #e74c3c;
+}
+
+.custom-input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dcdde1;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.custom-input:focus {
+  border-color: #3498db;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+}
+
+.button-group {
+  display: flex;
+  gap: 12px;
+  margin-top: 25px;
+}
+
+.btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  transition:
+    transform 0.1s,
+    opacity 0.2s;
+  text-decoration: none;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-save {
+  background-color: #2ecc71;
+  color: white;
+}
+
+.btn-save:disabled {
+  background-color: #95a5a6;
+  cursor: not-allowed;
+}
+
+.btn-cancel {
+  background-color: transparent;
+  color: #7f8c8d;
+  border: 1px solid #bdc3c7;
+}
+
+.btn:hover {
+  opacity: 0.9;
+}
+
+.alert {
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.alert-error {
+  background-color: #fde8e8;
+  color: #c81e1e;
+  border: 1px solid #f8b4b4;
+}
+
+.alert-success {
+  background-color: #def7ec;
+  color: #03543f;
+  border: 1px solid #84e1bc;
+}
+
+</style>

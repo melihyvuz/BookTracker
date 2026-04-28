@@ -1,0 +1,251 @@
+@page "/borrows"
+@rendermode InteractiveServer
+@using BookTracker.Data.Models
+@using BookTracker.Services
+@inject BorrowService BorrowService
+@inject BookService BookService
+
+<PageTitle>Ödünç İşlemleri</PageTitle>
+
+<div class="container">
+    <h3 class="page-title">🔄 Ödünç İşlemleri</h3>
+
+    <div class="borrow-card">
+        <h5 class="card-title">Kitap Ödünç Ver</h5>
+
+        <div class="form-group">
+            <label class="form-label">Kitap Seç</label>
+            <select class="custom-select" @bind="selectedBookId">
+                <option value="0">-- Kitap Seçin --</option>
+                @if (allBooks != null)
+                {
+                    @foreach (var book in allBooks.Where(b => b.Stock > 0))
+                    {
+                        <option value="@book.Id">@book.Title — @book.Author (Stok: @book.Stock)</option>
+                    }
+                }
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Alan Kişi Adı</label>
+            <input class="custom-input" @bind="borrowerName" placeholder="Ad Soyad" />
+        </div>
+
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="error-message">@errorMessage</div>
+        }
+
+        <button class="btn btn-primary" @onclick="BorrowBook">📤 Ödünç Ver</button>
+    </div>
+
+    <h5 class="section-title">Aktif Ödünç Kayıtları</h5>
+
+    @if (activeBorrows == null)
+    {
+        <p class="loading-text">Yükleniyor...</p>
+    }
+    else if (!activeBorrows.Any())
+    {
+        <div class="info-alert">Aktif ödünç kaydı bulunmuyor.</div>
+    }
+    else
+    {
+        <div class="table-container">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Kitap</th>
+                        <th>Alan Kişi</th>
+                        <th>Ödünç Tarihi</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in activeBorrows)
+                    {
+                        <tr>
+                            <td>@record.Book.Title</td>
+                            <td>@record.BorrowerName</td>
+                            <td>@record.BorrowDate.ToShortDateString()</td>
+                            <td>
+                                <button class="btn btn-success" @onclick="() => ReturnBook(record.Id)">
+                                    ✅ İade Et
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    private List<BorrowRecord>? activeBorrows;
+    private List<Book>? allBooks;
+    private int selectedBookId = 0;
+    private string borrowerName = string.Empty;
+    private string errorMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync() => await LoadData();
+
+    private async Task LoadData()
+    {
+        activeBorrows = await BorrowService.GetActiveBorrowsAsync();
+        allBooks = await BookService.GetAllBooksAsync();
+    }
+
+    private async Task BorrowBook()
+    {
+        errorMessage = string.Empty;
+        if (selectedBookId == 0 || string.IsNullOrWhiteSpace(borrowerName))
+        {
+            errorMessage = "Lütfen kitap seçin ve kişi adını girin!";
+            return;
+        }
+        try
+        {
+            await BorrowService.BorrowBookAsync(selectedBookId, borrowerName);
+            borrowerName = string.Empty;
+            selectedBookId = 0;
+            await LoadData();
+        }
+        catch (Exception ex) { errorMessage = ex.Message; }
+    }
+
+    private async Task ReturnBook(int recordId)
+    {
+        await BorrowService.ReturnBookAsync(recordId);
+        await LoadData();
+    }
+}
+
+<style>
+    .container {
+  max-width: 900px;
+  margin: 20px auto;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.page-title {
+  color: #2c3e50;
+  margin-bottom: 25px;
+}
+
+.borrow-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 25px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  max-width: 500px;
+  margin-bottom: 40px;
+  border: 1px solid #eee;
+}
+
+.card-title {
+  margin-bottom: 20px;
+  color: #34495e;
+  font-size: 1.2rem;
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #555;
+}
+
+.custom-select,
+.custom-input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.custom-select:focus,
+.custom-input:focus {
+  border-color: #3498db;
+}
+
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: opacity 0.2s;
+}
+
+.btn-primary {
+  background-color: #3498db;
+  color: white;
+  width: 100%;
+}
+
+.btn-success {
+  background-color: #2ecc71;
+  color: white;
+  font-size: 0.85rem;
+}
+
+.btn:hover {
+  opacity: 0.9;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  margin-top: 15px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.custom-table th,
+.custom-table td {
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.custom-table th {
+  background-color: #2c3e50;
+  color: white;
+  font-weight: 500;
+}
+
+.custom-table tr:hover {
+  background-color: #f9f9f9;
+}
+
+.error-message {
+  background-color: #fde8e8;
+  color: #c81e1e;
+  padding: 10px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  font-size: 0.9rem;
+}
+
+.info-alert {
+  background-color: #e1effe;
+  color: #1e429f;
+  padding: 15px;
+  border-radius: 6px;
+}
+
+</style>

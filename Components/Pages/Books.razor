@@ -1,0 +1,313 @@
+@page "/books"
+@rendermode InteractiveServer
+@using BookTracker.Data.Models
+@using BookTracker.Services
+@using System.Globalization
+@inject BookService BookService
+
+<PageTitle>Kitaplar</PageTitle>
+
+<div class="header-container">
+    <h3 class="page-header">📚 Kitap Listesi</h3>
+    <a href="/add-book" class="add-button">+ Yeni Kitap Ekle</a>
+</div>
+
+@if (books == null)
+{
+    <p class="loading-info">Yükleniyor...</p>
+}
+else if (!books.Any())
+{
+    <div class="info-box">Henüz kitap eklenmemiş.</div>
+}
+else
+{
+    <div class="custom-table-wrapper">
+        <table class="book-table">
+            <thead>
+                <tr>
+                    <th>Başlık</th>
+                    <th>Yazar</th>
+                    <th>ISBN</th>
+                    <th>Stok</th>
+                    <th>Fiyat</th>
+                    <th>Toplam Değer</th>
+                    <th>Eklenme</th>
+                    <th class="center-text">İşlem</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var book in books)
+                {
+                    @if (editingId == book.Id)
+                    {
+                        <tr class="editing-mode">
+                            <td>
+                                <input class="table-input" @bind="editBook.Title" />
+                            </td>
+                            <td>
+                                <input class="table-input" @bind="editBook.Author" />
+                            </td>
+                            <td>
+                                <input class="table-input" @bind="editBook.ISBN" />
+                            </td>
+                            <td>
+                                <input type="number" class="table-input small-input"
+                                       @bind="editBook.Stock" min="0" />
+                            </td>
+                            <td>
+                                <input type="number" class="table-input medium-input"
+                                       @bind="editBook.Price"
+                                       min="0" step="0.01" />
+                            </td>
+                            <td>—</td>
+                            <td>@book.AddedDate.ToShortDateString()</td>
+                            <td class="center-text">
+                                <button class="action-btn save" @onclick="SaveEdit">✔</button>
+                                <button class="action-btn cancel" @onclick="CancelEdit">✖</button>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        <tr>
+                            <td class="bold-text">@book.Title</td>
+                            <td>@book.Author</td>
+                            <td><small class="muted-text">@book.ISBN</small></td>
+                            <td>
+                                <span class="stock-status @(book.Stock > 0 ? "in-stock" : "no-stock")">
+                                    @book.Stock adet
+                                </span>
+                            </td>
+                            <td>
+                                @(book.Price > 0 
+                                    ? book.Price.ToString("C2", culture) 
+                                    : "—")
+                            </td>
+                            <td>
+                                @((book.Stock * book.Price)
+                                    .ToString("C2", culture))
+                            </td>
+                            <td>
+                                <small>@book.AddedDate.ToShortDateString()</small>
+                            </td>
+                            <td class="center-text">
+                                <button class="action-btn-outline edit"
+                                        @onclick="() => StartEdit(book)">✏️</button>
+                                <button class="action-btn-outline delete"
+                                        @onclick="() => DeleteBook(book.Id)">🗑</button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+
+            <tfoot>
+                <tr class="footer-summary">
+                    <td colspan="5" class="right-text">Toplam Kütüphane Değeri:</td>
+                    <td colspan="3">
+                        @totalValue.ToString("C2", culture)
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <small class="muted-text">Toplam @books.Count kitap</small>
+}
+
+@code {
+    private List<Book>? books;
+    private int? editingId = null;
+    private Book editBook = new();
+    private decimal totalValue = 0;
+
+    private readonly CultureInfo culture = new("tr-TR");
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        books = await BookService.GetAllBooksAsync();
+        totalValue = books?.Sum(b => b.Stock * b.Price) ?? 0;
+    }
+
+    private void StartEdit(Book book)
+    {
+        editingId = book.Id;
+        editBook = new Book
+        {
+            Id = book.Id,
+            Title = book.Title ?? "",
+            Author = book.Author ?? "",
+            ISBN = book.ISBN ?? "",
+            Stock = book.Stock,
+            Price = book.Price
+        };
+    }
+
+    private void CancelEdit()
+    {
+        editingId = null;
+    }
+
+    private async Task SaveEdit()
+    {
+        try
+        {
+            await BookService.UpdateBookAsync(editBook);
+            editingId = null;
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message); 
+        }
+    }
+
+    private async Task DeleteBook(int id)
+    {
+        await BookService.DeleteBookAsync(id);
+        await LoadAsync();
+    }
+}
+
+<style>
+    .header-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.page-header {
+  margin: 0;
+  color: #333;
+}
+
+.add-button {
+  background-color: #007bff;
+  color: white;
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.custom-table-wrapper {
+  overflow-x: auto;
+  margin-bottom: 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.book-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: white;
+}
+
+.book-table th {
+  background-color: #343a40;
+  color: white;
+  padding: 12px;
+  text-align: left;
+}
+
+.book-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #eee;
+}
+
+.stock-status {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 0.85em;
+  font-weight: bold;
+}
+.in-stock {
+  background-color: #d4edda;
+  color: #155724;
+}
+.no-stock {
+  background-color: #f8d7da;
+  color: #721c24;
+}
+
+.editing-mode {
+  background-color: #fff3cd !important;
+}
+
+.table-input {
+  width: 100%;
+  padding: 4px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.small-input {
+  width: 60px;
+}
+.medium-input {
+  width: 80px;
+}
+
+.action-btn,
+.action-btn-outline {
+  border: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin: 0 2px;
+}
+
+.save {
+  background-color: #28a745;
+  color: white;
+}
+.cancel {
+  background-color: #6c757d;
+  color: white;
+}
+
+.action-btn-outline {
+  background: transparent;
+  border: 1px solid #ddd;
+}
+.edit:hover {
+  border-color: #007bff;
+  background: #e7f1ff;
+}
+.delete:hover {
+  border-color: #dc3545;
+  background: #fdf2f2;
+}
+
+.footer-summary {
+  background-color: #f8f9fa;
+  font-weight: bold;
+}
+
+.center-text {
+  text-align: center;
+}
+.right-text {
+  text-align: right;
+}
+.muted-text {
+  color: #6c757d;
+}
+.bold-text {
+  font-weight: bold;
+}
+.info-box {
+  padding: 15px;
+  background: #d1ecf1;
+  color: #0c5460;
+  border-radius: 4px;
+}
+
+</style>

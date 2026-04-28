@@ -1,0 +1,90 @@
+﻿<div class="nav-header">
+    <a class="nav-brand" href="">📚 BookTracker</a>
+</div>
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<div class="nav-scrollable">
+    <nav class="nav-list">
+        <div class="nav-item">
+            <NavLink class="nav-link" href="/books" Match="NavLinkMatch.Prefix">
+                <span class="nav-icon">📖</span> Kitaplar
+            </NavLink>
+        </div>
+        <div class="nav-item">
+            <NavLink class="nav-link" href="/add-book" Match="NavLinkMatch.Prefix">
+                <span class="nav-icon">➕</span> Kitap Ekle
+            </NavLink>
+        </div>
+        <div class="nav-item">
+            <NavLink class="nav-link" href="/borrows" Match="NavLinkMatch.Prefix">
+                <span class="nav-icon">🔄</span> Ödünç İşlemleri
+            </NavLink>
+        </div>
+    </nav>
+</div>
+
+<style>
+    .nav-header {
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  background-color: rgba(0, 0, 0, 0.2);
+}
+
+.nav-brand {
+  color: white;
+  font-weight: bold;
+  font-size: 1.2rem;
+  text-decoration: none;
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-item {
+  padding: 0.25rem 0.75rem;
+}
+
+.nav-item ::deep .nav-link {
+  color: #cbd5e0;
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.nav-item ::deep .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.nav-item ::deep .nav-link.active {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: white;
+  font-weight: 600;
+}
+
+.nav-icon {
+  margin-right: 0.75rem;
+  font-size: 1.1rem;
+}
+
+.navbar-toggler {
+  appearance: none;
+  cursor: pointer;
+  width: 2.5rem;
+  height: 2.5rem;
+  position: absolute;
+  top: 0.5rem;
+  right: 1rem;
+  display: none;
+  background: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='white' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e")
+    no-repeat center;
+}
+</style>
